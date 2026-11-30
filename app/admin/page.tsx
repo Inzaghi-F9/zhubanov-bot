@@ -752,24 +752,57 @@ export default function AdminDashboard() {
                 Ничего не найдено 🔍
               </div>
             ) : (
-              <div className="space-y-3">
-                {filtered.map((app) => {
-                  const isOpen = expanded === app.id;
-                  const currentMode = actionFor.id === app.id ? actionFor.mode : null;
-                  return (
-                    <article key={app.id} className="card overflow-hidden rounded-2xl shadow-sm">
-                      <button
-                        onClick={() => setExpanded(isOpen ? null : app.id)}
-                        className="flex w-full items-center justify-between gap-3 p-4 text-left transition hover:bg-slate-50"
-                      >
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-semibold">{app.student_name}</span>
-                            {app.student_faculty && (
-                              <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
-                                {app.student_faculty}
-                              </span>
-                            )}
+              <div className="space-y-6">
+                {(() => {
+                  const groupsMap = new Map<string, Application[]>();
+                  filtered.forEach((a) => {
+                    const key = a.student_faculty?.trim() || "Факультет не указан";
+                    groupsMap.set(key, [...(groupsMap.get(key) ?? []), a]);
+                  });
+                  const orderedKeys = [
+                    ...FACULTIES.filter((f) => groupsMap.has(f)),
+                    ...Array.from(groupsMap.keys()).filter(
+                      (k) => !(FACULTIES as readonly string[]).includes(k)
+                    ),
+                  ];
+
+                  return orderedKeys.map((facName) => {
+                    const groupApps = groupsMap.get(facName) ?? [];
+                    return (
+                      <section key={facName} className="space-y-2.5">
+                        {/* Разделительная графа факультета */}
+                        <div className="flex items-center justify-between gap-2 rounded-xl border border-indigo-200/70 bg-indigo-50/70 px-4 py-2.5">
+                          <div className="flex items-center gap-2 text-xs font-bold text-indigo-900 sm:text-sm">
+                            <span>🏛</span>
+                            <span>{facName}</span>
+                          </div>
+                          <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                            {groupApps.length}
+                          </span>
+                        </div>
+
+                        <div className="space-y-2.5">
+                          {groupApps.map((app, idx) => {
+                            const isOpen = expanded === app.id;
+                            const currentMode = actionFor.id === app.id ? actionFor.mode : null;
+                            return (
+                              <article key={app.id} className="card overflow-hidden rounded-2xl shadow-sm">
+                                <button
+                                  onClick={() => setExpanded(isOpen ? null : app.id)}
+                                  className="flex w-full items-center justify-between gap-3 p-4 text-left transition hover:bg-slate-50"
+                                >
+                                  <div className="flex min-w-0 items-start gap-3">
+                                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700">
+                                      {idx + 1}
+                                    </span>
+                                    <div className="min-w-0">
+                                      <div className="flex flex-wrap items-center gap-2">
+                                        <span className="text-sm font-semibold">{app.student_name}</span>
+                                        {app.student_faculty && (
+                                          <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
+                                            {app.student_faculty}
+                                          </span>
+                                        )}
                             {app.course && (
                               <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
                                 {app.course} курс {app.student_group ?? ""}
@@ -792,6 +825,7 @@ export default function AdminDashboard() {
                             {universitiesText(app)} · 🔄 {app.participation || "Впервые"} · 📅{" "}
                             {formatDate(app.created_at)}
                           </div>
+                        </div>
                         </div>
                         {isOpen ? (
                           <ChevronUp size={18} className="text-slate-400" />
@@ -1064,6 +1098,11 @@ export default function AdminDashboard() {
                     </article>
                   );
                 })}
+              </div>
+                      </section>
+                    );
+                  });
+                })()}
               </div>
             )}
           </>
