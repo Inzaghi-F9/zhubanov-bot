@@ -27,7 +27,7 @@ import {
 } from "@/lib/statuses";
 import { applyUpdate } from "@/lib/workflow";
 import { downloadCsv, FULL_HEADERS, fullRow } from "@/lib/export";
-import { formatDate, universitiesText } from "@/lib/application";
+import { formatDate, universitiesText, getUniversities } from "@/lib/application";
 import { StatusBadge } from "@/components/StatusBadge";
 import { StatusTimeline } from "@/components/StatusTimeline";
 import { ApplicationDetails } from "@/components/ApplicationDetails";
@@ -48,10 +48,6 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Legend,
 } from "recharts";
 import toast from "react-hot-toast";
 import {
@@ -65,8 +61,6 @@ import {
   type Profile,
   type Role,
 } from "@/lib/types";
-
-const PIE_COLORS = ["#22c55e", "#3b82f6", "#f59e0b", "#ef4444"];
 
 type AdminTab = "applications" | "recommended" | "table" | "users";
 type DeptAction =
@@ -259,27 +253,33 @@ export default function AdminDashboard() {
     toast.success("Excel-отчёт (CSV) скачан 📊");
   };
 
-  const pieData = [
-    { name: "Принято", value: searched.filter((a) => a.status === STATUS.ACCEPTED).length },
-    {
-      name: "Рекомендованы / В процессе",
-      value: searched.filter(
-        (a) =>
-          isRecommended(a.status) &&
-          ![STATUS.ACCEPTED, STATUS.NOT_ACCEPTED, STATUS.DEPARTMENT_REJECTED].includes(
-            a.status as never
-          )
-      ).length,
-    },
-    {
-      name: "На проверке факультета",
-      value: searched.filter((a) => !isRecommended(a.status)).length,
-    },
-    {
-      name: "Отклонено / Не принято",
-      value: searched.filter((a) => inGroup(a.status, "rejected")).length,
-    },
-  ].filter((d) => d.value > 0);
+  // Общая статистика: по странам, сколько приглашены на тестирование и на сұхбат (интервью)
+  const countryStats = Object.entries(
+    searched.reduce((acc: Record<string, number>, app) => {
+      const countries = new Set(
+        getUniversities(app)
+          .map((u) => u.country.trim())
+          .filter(Boolean)
+      );
+      countries.forEach((c) => {
+        acc[c] = (acc[c] ?? 0) + 1;
+      });
+      return acc;
+    }, {})
+  )
+    .map(([country, count]) => ({ country, count }))
+    .sort((a, b) => b.count - a.count);
+
+  const invitedToTestCount = searched.filter(
+    (a) => Boolean(a.test_info) || inGroup(a.status, "test")
+  ).length;
+
+  const invitedToInterviewCount = searched.filter(
+    (a) =>
+      (a.interviews ?? []).length > 0 ||
+      Boolean(a.interview_info) ||
+      inGroup(a.status, "interview")
+  ).length;
 
   const filteredProfiles = userSearch.trim()
     ? profiles.filter((p) =>
@@ -666,50 +666,57 @@ export default function AdminDashboard() {
               ))}
             </div>
 
-            {/* Графики */}
-            {tab === "applications" && pieData.length > 0 && (
-              <div className="mb-6 grid gap-4 md:grid-cols-2">
-                <div className="card rounded-2xl p-4 shadow-sm">
-                  <h3 className="mb-2 text-xs font-semibold text-slate-500">
-                    Заявки по факультетам
-                  </h3>
-                  <ResponsiveContainer width="100%" height={220}>
-                    <BarChart data={facultyStats.filter((f) => f.total > 0)}>
-                      <XAxis
-                        dataKey="shortName"
-                        tick={{ fontSize: 10 }}
-                        interval={0}
-                        angle={-15}
-                        textAnchor="end"
-                        height={45}
-                      />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-                      <Tooltip wrapperClassName="card !rounded-xl !text-xs" />
-                      <Bar dataKey="total" name="Заявок" fill="#2563eb" radius={[6, 6, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
+            {/* Единая общая статистика и график */}
+            {tab === "applications" && searched.length > 0 && (
+              <div className="card mb-6 rounded-2xl p-5 shadow-sm">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold">📊 Общая статистика (жалпы есеп)</h3>
+                  <div className="flex flex-wrap gap-2 text-xs">
+                    <span className="rounded-full bg-blue-50 px-3 py-1 font-semibold text-blue-700">
+                      Подали: {uniqueStudentsCount} студ. ({searched.length} заявок)
+                    </span>
+                    <span className="rounded-full bg-violet-50 px-3 py-1 font-semibold text-violet-700">
+                      На тестирование: {invitedToTestCount}
+                    </span>
+                    <span className="rounded-full bg-teal-50 px-3 py-1 font-semibold text-teal-700">
+                      На сұхбат (интервью): {invitedToInterviewCount}
+                    </span>
+                    <span className="rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-700">
+                      Принято: {searched.filter((a) => a.status === STATUS.ACCEPTED).length}
+                    </span>
+                  </div>
                 </div>
-                <div className="card rounded-2xl p-4 shadow-sm">
-                  <h3 className="mb-2 text-xs font-semibold text-slate-500">Статусы заявок</h3>
-                  <ResponsiveContainer width="100%" height={220}>
-                    <PieChart>
-                      <Pie
-                        data={pieData}
-                        dataKey="value"
-                        nameKey="name"
-                        innerRadius={50}
-                        outerRadius={80}
-                        paddingAngle={3}
-                      >
-                        {pieData.map((_, i) => (
-                          <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
-                        ))}
-                      </Pie>
-                      <Tooltip wrapperClassName="card !rounded-xl !text-xs" />
-                      <Legend wrapperStyle={{ fontSize: 11 }} />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
+
+                {countryStats.length > 0 && (
+                  <>
+                    <div className="mb-3 flex flex-wrap gap-1.5">
+                      {countryStats.map((c) => (
+                        <span
+                          key={c.country}
+                          className="card rounded-lg px-2.5 py-1 text-xs font-medium"
+                        >
+                          🌍 {c.country}: <b>{c.count}</b>
+                        </span>
+                      ))}
+                    </div>
+
+                    <ResponsiveContainer width="100%" height={220}>
+                      <BarChart data={countryStats}>
+                        <XAxis
+                          dataKey="country"
+                          tick={{ fontSize: 11 }}
+                          interval={0}
+                          angle={-12}
+                          textAnchor="end"
+                          height={45}
+                        />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                        <Tooltip wrapperClassName="card !rounded-xl !text-xs" />
+                        <Bar dataKey="count" name="Студентов" fill="#2563eb" radius={[6, 6, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </>
+                )}
               </div>
             )}
 
