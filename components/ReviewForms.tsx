@@ -269,15 +269,19 @@ export function EventForm({
 /** Результат теста / интервью: прошёл / не прошёл */
 export function ResultForm({
   title,
+  initialPassed = null,
+  initialComment = "",
   onSubmit,
   onCancel,
 }: {
   title: string;
+  initialPassed?: boolean | null;
+  initialComment?: string;
   onSubmit: (passed: boolean, comment: string) => void | Promise<void>;
   onCancel: () => void;
 }) {
-  const [passed, setPassed] = useState<boolean | null>(null);
-  const [comment, setComment] = useState("");
+  const [passed, setPassed] = useState<boolean | null>(initialPassed);
+  const [comment, setComment] = useState(initialComment);
   return (
     <Panel title={title}>
       <div className="flex gap-2">
@@ -385,15 +389,16 @@ export function DecisionForm({
 /** Приглашение на интервью по конкретному выбранному вузу и языку (можно назначать несколько разным вузам) */
 export function InterviewInviteForm({
   app,
-  onSubmit,
+  onSave,
   onCancel,
 }: {
   app: Application;
-  onSubmit: (entry: InterviewEntry) => void | Promise<void>;
+  onSave: (nextList: InterviewEntry[], entry: InterviewEntry | null) => void | Promise<void>;
   onCancel: () => void;
 }) {
   const unis = getUniversities(app);
   const existing = app.interviews ?? [];
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [uniIdx, setUniIdx] = useState(0);
   const selectedUni = unis[uniIdx] ?? { name: app.university_name, country: app.country ?? "" };
 
@@ -405,23 +410,88 @@ export function InterviewInviteForm({
   const [format, setFormat] = useState<string>(EVENT_FORMATS[0]);
   const [note, setNote] = useState("");
 
+  const editingEntry = existing.find((e) => e.id === editingId) ?? null;
+  const known = LANGUAGES as readonly string[];
+
   const toggleLang = (l: string) => {
     setSelectedLangs((prev) => (prev.includes(l) ? prev.filter((x) => x !== l) : [...prev, l]));
   };
 
+  const loadForEdit = (iv: InterviewEntry) => {
+    setEditingId(iv.id);
+    const idx = unis.findIndex((u) => u.name === iv.university);
+    setUniIdx(idx >= 0 ? idx : 0);
+    setDate(iv.date);
+    setTime(iv.time);
+    setPlace(iv.place);
+    const langs = iv.language ? iv.language.split(", ") : [];
+    setSelectedLangs(langs.filter((l) => known.includes(l)));
+    setCustomLang(langs.filter((l) => !known.includes(l)).join(", "));
+    setFormat(iv.format || EVENT_FORMATS[0]);
+    setNote(iv.note ?? "");
+  };
+
+  const resetForm = () => {
+    setEditingId(null);
+    setUniIdx(0);
+    setDate("");
+    setTime("");
+    setPlace("");
+    setSelectedLangs([]);
+    setCustomLang("");
+    setFormat(EVENT_FORMATS[0]);
+    setNote("");
+  };
+
+  const removeEntry = async (iv: InterviewEntry) => {
+    if (!window.confirm(`Удалить интервью «${iv.university}» (${iv.date} ${iv.time})?`)) return;
+    await onSave(
+      existing.filter((e) => e.id !== iv.id),
+      null
+    );
+  };
+
   return (
-    <Panel title="🎤 Назначить интервью для выбранного вуза / языка">
+    <Panel title={editingId ? "✏️ Редактирование интервью" : "🎤 Назначить интервью для выбранного вуза / языка"}>
       {existing.length > 0 && (
         <div className="rounded-lg border border-blue-100 bg-blue-50/70 p-2 text-[11px] text-blue-800">
-          <div className="font-semibold">Уже назначенные интервью ({existing.length}):</div>
-          <ul className="mt-1 list-disc space-y-0.5 pl-4">
+          <div className="font-semibold">Уже назначенные интервью ({existing.length}) — можно изменить или удалить:</div>
+          <ul className="mt-1.5 space-y-1">
             {existing.map((iv) => (
-              <li key={iv.id}>
-                <b>{iv.university}</b> — {iv.date} {iv.time}, {iv.language}
-                {iv.result ? ` (${iv.result})` : ""}
+              <li
+                key={iv.id}
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-md px-2 py-1 ${
+                  editingId === iv.id ? "bg-blue-100" : "bg-white/60"
+                }`}
+              >
+                <span>
+                  <b>{iv.university}</b> — {iv.date} {iv.time}, {iv.language}
+                  {iv.result ? ` (${iv.result})` : ""}
+                </span>
+                <span className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => loadForEdit(iv)}
+                    className="rounded-md bg-blue-600 px-2 py-0.5 font-semibold text-white hover:bg-blue-700"
+                  >
+                    ✏️ Изменить
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => removeEntry(iv)}
+                    className="rounded-md bg-red-500 px-2 py-0.5 font-semibold text-white hover:bg-red-600"
+                  >
+                    🗑 Удалить
+                  </button>
+                </span>
               </li>
             ))}
           </ul>
+          {editingId && (
+            <button type="button" onClick={resetForm} className="mt-1.5 font-semibold text-blue-700 hover:underline">
+              + Назначить новое интервью вместо редактирования
+            </button>
+          )}
         </div>
       )}
 
@@ -511,7 +581,7 @@ export function InterviewInviteForm({
       </label>
 
       <Buttons
-        submitLabel="Назначить интервью и уведомить студента"
+        submitLabel={editingId ? "Сохранить изменения и уведомить студента" : "Назначить интервью и уведомить студента"}
         color="bg-teal-600 hover:bg-teal-700"
         onCancel={onCancel}
         onSubmit={async () => {
@@ -524,8 +594,8 @@ export function InterviewInviteForm({
             return void toast.error("Заполните дату, время, место и язык интервью");
           }
 
-          await onSubmit({
-            id: crypto.randomUUID(),
+          const entry: InterviewEntry = {
+            id: editingId ?? crypto.randomUUID(),
             university: selectedUni.name,
             country: selectedUni.country,
             date,
@@ -534,9 +604,13 @@ export function InterviewInviteForm({
             language: langStr,
             format,
             note: note.trim(),
-            result: null,
-            result_comment: "",
-          });
+            result: editingEntry?.result ?? null,
+            result_comment: editingEntry?.result_comment ?? "",
+          };
+          const nextList = editingId
+            ? existing.map((e) => (e.id === editingId ? entry : e))
+            : [...existing, entry];
+          await onSave(nextList, entry);
         }}
       />
     </Panel>

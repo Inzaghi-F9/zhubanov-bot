@@ -839,13 +839,21 @@ export default function AdminDashboard() {
                             />
                           ) : currentMode === "result_test" ? (
                             <ResultForm
-                              title="📝 Результат тестирования (Прошёл / Не прошёл)"
+                              title="📝 Результат тестирования (можно редактировать)"
+                              initialPassed={
+                                app.test_result === "Прошёл"
+                                  ? true
+                                  : app.test_result === "Не прошёл"
+                                    ? false
+                                    : null
+                              }
+                              initialComment={app.dept_comment ?? ""}
                               onCancel={() => setActionFor({ id: "", mode: null })}
                               onSubmit={async (passed, comment) => {
                                 const ok = await applyUpdate(app.id, {
                                   status: passed ? STATUS.TEST_PASSED : STATUS.TEST_FAILED,
                                   test_result: passed ? "Прошёл" : "Не прошёл",
-                                  dept_comment: comment || app.dept_comment,
+                                  dept_comment: comment,
                                 });
                                 if (ok) {
                                   setActionFor({ id: "", mode: null });
@@ -857,11 +865,20 @@ export default function AdminDashboard() {
                             <InterviewInviteForm
                               app={app}
                               onCancel={() => setActionFor({ id: "", mode: null })}
-                              onSubmit={async (entry) => {
-                                const nextList = [...(app.interviews ?? []), entry];
+                              onSave={async (nextList, entry) => {
+                                const anyPassed = nextList.some((i) => i.result === "Прошёл");
+                                const allFailed =
+                                  nextList.length > 0 &&
+                                  nextList.every((i) => i.result === "Не прошёл");
                                 const ok = await applyUpdate(app.id, {
-                                  status: STATUS.INTERVIEW,
-                                  interview_info: entry,
+                                  status: entry
+                                    ? STATUS.INTERVIEW
+                                    : allFailed
+                                      ? STATUS.INTERVIEW_FAILED
+                                      : anyPassed
+                                        ? STATUS.INTERVIEW_PASSED
+                                        : STATUS.INTERVIEW,
+                                  interview_info: entry ?? nextList[nextList.length - 1] ?? null,
                                   interviews: nextList,
                                 });
                                 if (ok) {
@@ -893,7 +910,15 @@ export default function AdminDashboard() {
                               />
                             ) : (
                               <ResultForm
-                                title="🎤 Результат интервью (Прошёл / Не прошёл)"
+                                title="🎤 Результат интервью (можно редактировать)"
+                                initialPassed={
+                                  app.interview_result === "Прошёл"
+                                    ? true
+                                    : app.interview_result === "Не прошёл"
+                                      ? false
+                                      : null
+                                }
+                                initialComment={app.dept_comment ?? ""}
                                 onCancel={() => setActionFor({ id: "", mode: null })}
                                 onSubmit={async (passed, comment) => {
                                   const ok = await applyUpdate(app.id, {
@@ -901,7 +926,7 @@ export default function AdminDashboard() {
                                       ? STATUS.INTERVIEW_PASSED
                                       : STATUS.INTERVIEW_FAILED,
                                     interview_result: passed ? "Прошёл" : "Не прошёл",
-                                    dept_comment: comment || app.dept_comment,
+                                    dept_comment: comment,
                                   });
                                   if (ok) {
                                     setActionFor({ id: "", mode: null });
@@ -976,7 +1001,7 @@ export default function AdminDashboard() {
                                   }
                                   className="rounded-xl bg-violet-600 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-700 transition"
                                 >
-                                  📝 Пригласить на тест
+                                  {app.test_info ? "✏️ Изменить тест" : "📝 Пригласить на тест"}
                                 </button>
                                 <button
                                   onClick={() =>
@@ -984,7 +1009,7 @@ export default function AdminDashboard() {
                                   }
                                   className="rounded-xl bg-violet-100 px-3 py-2 text-xs font-semibold text-violet-800 hover:bg-violet-200 transition"
                                 >
-                                  ☑️ Итог теста (Прошёл/Нет)
+                                  {app.test_result ? "☑️ Ред. итог теста" : "☑️ Итог теста (Прошёл/Нет)"}
                                 </button>
                                 <button
                                   onClick={() =>
@@ -992,7 +1017,9 @@ export default function AdminDashboard() {
                                   }
                                   className="rounded-xl bg-teal-600 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-700 transition"
                                 >
-                                  🎤 Пригласить на интервью
+                                  {(app.interviews ?? []).length > 0
+                                    ? `🎤 Интервью (${(app.interviews ?? []).length}) / Ред.`
+                                    : "🎤 Пригласить на интервью"}
                                 </button>
                                 <button
                                   onClick={() =>
@@ -1000,7 +1027,9 @@ export default function AdminDashboard() {
                                   }
                                   className="rounded-xl bg-teal-100 px-3 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-200 transition"
                                 >
-                                  ☑️ Итог интервью (Прошёл/Нет)
+                                  {app.interview_result || (app.interviews ?? []).some((i) => i.result)
+                                    ? "☑️ Ред. итог интервью"
+                                    : "☑️ Итог интервью (Прошёл/Нет)"}
                                 </button>
                               </div>
                               <button

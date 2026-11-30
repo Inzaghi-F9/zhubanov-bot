@@ -410,3 +410,6 @@ begin
   new.decision_info    := old.decision_info;
   return new;
 end $$;
+
+-- Обновить кэш схемы API после изменений
+notify pgrst, 'reload schema';
