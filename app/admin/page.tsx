@@ -178,13 +178,25 @@ export default function AdminDashboard() {
       : baseForTab.filter((a) => inGroup(a.status, groupFilter));
 
   // Статистика по факультетам (сколько студентов пришло из каждого факультета)
+  const SHORT_FACULTY: Record<string, string> = {
+    "Физико-математический факультет (ИТ)": "Физ-мат (ИТ)",
+    "Технический факультет": "Технический",
+    "Факультет экономики и права": "Эконом. и право",
+    "Филологический факультет": "Филология",
+    "Факультет иностранных языков": "Ин. языки",
+    "Факультет естествознания": "Естествознание",
+    "Исторический факультет": "Исторический",
+    "Педагогический факультет": "Педагогический",
+    "Профессионально-творческий факультет": "Проф.-творч.",
+  };
+
   const facultyStats = FACULTIES.map((f) => {
     const list = searched.filter((a) => a.student_faculty === f);
     const rec = list.filter((a) => isRecommended(a.status)).length;
     const acc = list.filter((a) => a.status === STATUS.ACCEPTED).length;
     return {
       faculty: f,
-      shortName: f.replace("Факультет ", "Ф-т ").slice(0, 22),
+      shortName: SHORT_FACULTY[f] ?? f.slice(0, 14),
       total: list.length,
       recommended: rec,
       accepted: acc,
@@ -666,11 +678,13 @@ export default function AdminDashboard() {
               ))}
             </div>
 
-            {/* Единая общая статистика и график */}
+            {/* Единый общий просмотр по всем факультетам */}
             {tab === "applications" && searched.length > 0 && (
               <div className="card mb-6 rounded-2xl p-5 shadow-sm">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold">📊 Общая статистика (жалпы есеп)</h3>
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold">
+                    📊 Заявки по факультетам — общий просмотр
+                  </h3>
                   <div className="flex flex-wrap gap-2 text-xs">
                     <span className="rounded-full bg-blue-50 px-3 py-1 font-semibold text-blue-700">
                       Подали: {uniqueStudentsCount} студ. ({searched.length} заявок)
@@ -688,35 +702,33 @@ export default function AdminDashboard() {
                 </div>
 
                 {countryStats.length > 0 && (
-                  <>
-                    <div className="mb-3 flex flex-wrap gap-1.5">
-                      {countryStats.map((c) => (
-                        <span
-                          key={c.country}
-                          className="card rounded-lg px-2.5 py-1 text-xs font-medium"
-                        >
-                          🌍 {c.country}: <b>{c.count}</b>
-                        </span>
-                      ))}
-                    </div>
-
-                    <ResponsiveContainer width="100%" height={220}>
-                      <BarChart data={countryStats}>
-                        <XAxis
-                          dataKey="country"
-                          tick={{ fontSize: 11 }}
-                          interval={0}
-                          angle={-12}
-                          textAnchor="end"
-                          height={45}
-                        />
-                        <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                        <Tooltip wrapperClassName="card !rounded-xl !text-xs" />
-                        <Bar dataKey="count" name="Студентов" fill="#2563eb" radius={[6, 6, 0, 0]} />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </>
+                  <div className="mb-4 flex flex-wrap gap-1.5">
+                    {countryStats.map((c) => (
+                      <span
+                        key={c.country}
+                        className="card rounded-lg px-2.5 py-1 text-xs font-medium"
+                      >
+                        🌍 {c.country}: <b>{c.count}</b>
+                      </span>
+                    ))}
+                  </div>
                 )}
+
+                <ResponsiveContainer width="100%" height={240}>
+                  <BarChart data={facultyStats}>
+                    <XAxis
+                      dataKey="shortName"
+                      tick={{ fontSize: 10 }}
+                      interval={0}
+                      angle={-15}
+                      textAnchor="end"
+                      height={50}
+                    />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                    <Tooltip wrapperClassName="card !rounded-xl !text-xs" />
+                    <Bar dataKey="total" name="Всего заявок" fill="#2563eb" radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
               </div>
             )}
 
