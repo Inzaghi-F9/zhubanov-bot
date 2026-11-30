@@ -122,11 +122,11 @@ function AuthForm() {
     "card w-full rounded-xl px-11 py-3 text-sm outline-none focus:border-blue-500 transition placeholder:text-slate-400";
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 p-5">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#001d3d] via-[#003b73] to-[#00529b] p-5">
       <div className="w-full max-w-md">
         {/* Логотип */}
         <div className="mb-6 text-center text-white">
-          <div className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-500/25">
+          <div className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#00529b] to-[#0072ce] shadow-lg shadow-[#003b73]/30">
             <GraduationCap size={28} />
           </div>
           <h1 className="text-xl font-bold">Университет им. К. Жубанова</h1>

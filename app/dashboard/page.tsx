@@ -570,7 +570,7 @@ export default function StudentDashboard() {
   return (
     <div className="flex min-h-screen bg-[color:var(--background)]">
       {/* Боковая панель (десктоп) */}
-      <aside className="hidden w-64 shrink-0 flex-col bg-gradient-to-b from-blue-950 to-blue-900 text-white md:flex">
+      <aside className="hidden w-64 shrink-0 flex-col bg-gradient-to-b from-[#002850] to-[#003b73] text-white md:flex">
         <div className="border-b border-white/10 p-6 text-center">
           <button onClick={() => setActiveTab("profile")} className="group mx-auto block">
             <div className="mx-auto h-16 w-16 overflow-hidden rounded-full bg-white/20 shadow-lg">
@@ -632,7 +632,7 @@ export default function StudentDashboard() {
           {/* Главная */}
           {activeTab === "home" && (
             <div className="space-y-4">
-              <div className="rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-600 p-6 text-white shadow-lg">
+              <div className="rounded-2xl bg-gradient-to-br from-[#003b73] to-[#0066cc] p-6 text-white shadow-lg">
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-medium">
                   📅 Текущий поток: {CURRENT_SEMESTER}
                 </div>

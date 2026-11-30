@@ -30,19 +30,19 @@ export default function Landing() {
       <nav className="sticky top-0 z-50 border-b border-[color:var(--border)] bg-[color:var(--card)]/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#003b73] to-[#0066cc] text-white shadow-md">
               <GraduationCap size={19} />
             </div>
             <div className="text-sm font-bold">ARSU Мобильность</div>
           </div>
           <div className="hidden items-center gap-5 text-xs font-medium text-slate-600 md:flex">
-            <Link href="/programs" className="hover:text-blue-600 transition">Вузы-партнёры</Link>
-            <Link href="/internships" className="hover:text-blue-600 transition">Стажировки</Link>
-            <Link href="/faq" className="hover:text-blue-600 transition">FAQ</Link>
-            <Link href="/contacts" className="hover:text-blue-600 transition">Контакты</Link>
+            <Link href="/programs" className="hover:text-[#0066cc] transition">Вузы-партнёры</Link>
+            <Link href="/internships" className="hover:text-[#0066cc] transition">Стажировки</Link>
+            <Link href="/faq" className="hover:text-[#0066cc] transition">FAQ</Link>
+            <Link href="/contacts" className="hover:text-[#0066cc] transition">Контакты</Link>
           </div>
           <Link href="/auth"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-md transition hover:bg-blue-700">
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#003b73] px-4 py-2 text-xs font-semibold text-white shadow-md transition hover:bg-[#00529b]">
             Войти <ArrowRight size={13} />
           </Link>
         </div>
@@ -56,7 +56,7 @@ export default function Landing() {
           </div>
           <h1 className="mt-4 text-3xl leading-tight font-extrabold sm:text-4xl lg:text-5xl">
             Учись в другом вузе,{" "}
-            <span className="bg-gradient-to-r from-blue-600 to-indigo-500 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#003b73] to-[#0072ce] bg-clip-text text-transparent">
               не теряя ни семестра
             </span>
           </h1>
@@ -66,7 +66,7 @@ export default function Landing() {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/auth"
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-700">
+              className="inline-flex items-center gap-2 rounded-xl bg-[#003b73] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#003b73]/25 transition hover:bg-[#00529b]">
               Начать <ArrowRight size={15} />
             </Link>
             <a href="#faq"
@@ -131,7 +131,7 @@ export default function Landing() {
       </section>
 
       {/* Футер */}
-      <footer className="bg-gradient-to-br from-blue-950 to-indigo-950 text-white">
+      <footer className="bg-gradient-to-br from-[#002850] to-[#003b73] text-white">
         <div className="mx-auto max-w-6xl px-4 py-12">
           <div className="grid gap-8 md:grid-cols-3">
             <div>

@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f1f5f9;
-  --foreground: #0f172a;
+  /* Фирменная палитра Zhubanov University (zhubanov.edu.kz) */
+  --background: #f4f7fb;
+  --foreground: #0f2537;
   --card: #ffffff;
-  --border: #e2e8f0;
-  --primary: #1e40af;
-  --primary-hover: #1e3a8a;
-  --accent: #2563eb;
+  --border: #dbe4ef;
+  --primary: #003b73;
+  --primary-hover: #002b54;
+  --accent: #0066cc;
 }
 
 @theme inline {
@@ -20,15 +21,15 @@
   --font-sans: var(--font-inter);
 }
 
-/* Тёмная тема — переключается классом .dark на <html> */
+/* Тёмная тема — глубокий университетский синий */
 .dark {
-  --background: #0b1120;
-  --foreground: #e2e8f0;
-  --card: #101a2e;
-  --border: #1e2a44;
-  --primary: #3b82f6;
-  --primary-hover: #60a5fa;
-  --accent: #60a5fa;
+  --background: #071426;
+  --foreground: #e6eef8;
+  --card: #0c1f38;
+  --border: #1a3356;
+  --primary: #1d70b8;
+  --primary-hover: #3b8ad9;
+  --accent: #3b8ad9;
 }
 
 body {
@@ -40,13 +41,13 @@ body {
 /* Тёмная тема по системным настройкам, пока пользователь не выбрал свою */
 @media (prefers-color-scheme: dark) {
   html:not(.light) {
-    --background: #0b1120;
-    --foreground: #e2e8f0;
-    --card: #101a2e;
-    --border: #1e2a44;
-    --primary: #3b82f6;
-    --primary-hover: #60a5fa;
-    --accent: #60a5fa;
+    --background: #071426;
+    --foreground: #e6eef8;
+    --card: #0c1f38;
+    --border: #1a3356;
+    --primary: #1d70b8;
+    --primary-hover: #3b8ad9;
+    --accent: #3b8ad9;
   }
 }
 
